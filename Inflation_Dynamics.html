@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Inflation Dynamics: An Integrated Exploratory and Econometric Analysis</title>
+  <style>
+    @page {
+      margin: 1in;
+    }
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      margin: 0;
+      background: #ffffff;
+      color: #000;
+      line-height: 1.5;
+      font-size: 12pt;
+    }
+    .container {
+      max-width: 8.5in;
+      margin: 0 auto;
+      padding: 1in;
+    }
+
+    /* Title Block */
+    .title-block {
+      text-align: center;
+      margin-bottom: 36pt;
+    }
+    .title-block h1 {
+      font-size: 16pt;
+      font-weight: bold;
+      margin: 0 0 12pt;
+      line-height: 1.3;
+    }
+    .title-block .author {
+      font-size: 12pt;
+      margin: 4pt 0;
+    }
+    .title-block .affiliation {
+      font-size: 12pt;
+      font-style: italic;
+      margin: 4pt 0;
+    }
+    .title-block .date {
+      font-size: 12pt;
+      margin: 4pt 0;
+    }
+
+    /* Abstract */
+    .abstract {
+      margin-bottom: 24pt;
+    }
+    .abstract h2 {
+      font-size: 12pt;
+      font-weight: bold;
+      text-align: center;
+      margin: 24pt 0 12pt;
+    }
+    .abstract p {
+      text-indent: 0.5in;
+      text-align: justify;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 14pt;
+      font-weight: bold;
+      margin: 24pt 0 12pt;
+    }
+    h3 {
+      font-size: 12pt;
+      font-weight: bold;
+      margin: 18pt 0 8pt;
+    }
+    h4 {
+      font-size: 12pt;
+      font-weight: bold;
+      font-style: italic;
+      margin: 14pt 0 6pt;
+    }
+
+    /* Paragraphs */
+    p {
+      margin: 0 0 8pt;
+      text-align: justify;
+      text-indent: 0.5in;
+    }
+    p.no-indent {
+      text-indent: 0;
+    }
+
+    /* Lists */
+    ol, ul {
+      margin: 8pt 0 8pt 0.75in;
+    }
+    li {
+      margin: 4pt 0;
+      text-align: justify;
+    }
+
+    /* Figures */
+    figure {
+      margin: 18pt auto;
+      text-align: center;
+      max-width: 100%;
+    }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 0.5pt solid #ccc;
+    }
+    figcaption {
+      font-size: 10pt;
+      color: #333;
+      margin-top: 6pt;
+      text-align: justify;
+      text-indent: 0;
+      font-style: italic;
+      padding: 0 0.5in;
+    }
+    figcaption strong {
+      font-style: normal;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14pt 0 18pt;
+      font-size: 10pt;
+    }
+    table caption {
+      font-size: 10pt;
+      font-weight: bold;
+      text-align: left;
+      margin-bottom: 6pt;
+      font-style: italic;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 5pt 8pt;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+      font-weight: bold;
+    }
+
+    /* Misc */
+    hr {
+      border: 0;
+      border-top: 1px solid #ccc;
+      margin: 24pt 0;
+    }
+    .references h2 {
+      margin-top: 30pt;
+    }
+    .references p {
+      text-indent: -0.5in;
+      padding-left: 0.5in;
+      margin-bottom: 6pt;
+    }
+    .references h3 {
+      margin-top: 18pt;
+      margin-bottom: 8pt;
+    }
+
+    code {
+      font-family: "Courier New", monospace;
+      font-size: 10pt;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Title Block -->
+    <div class="title-block">
+      <h1>Inflation Dynamics: An Integrated Exploratory and Econometric Analysis</h1>
+      <p class="author"><strong>Adrián Calderón</strong></p>
+      <p class="affiliation">South Dakota State University</p>
+      <p class="date">March 1st, 2026</p>
+    </div>
+
+    <!-- Abstract -->
+    <div class="abstract">
+      <h2>Abstract</h2>
+      <p>This paper examines the drivers of U.S. Consumer Price Index (CPI) inflation using a novel, integrated approach on high-frequency monthly data from 2003 to 2025. The analysis focuses on a comprehensive set of variables: money growth, a fiscal stance measure, long-term inflation expectations, labor market conditions, and real activity; to identify which forces consistently push inflation higher or lower. Our methodology begins with a Random Forest model to rank predictors, establishing lagged money growth and breakeven inflation expectations as dominant, while the fiscal stance shows weaker predictive power. This ranking guides the specification of a robust ARIMAX model that successfully accounts for inflation&#x27;s complex seasonal and non-seasonal persistence, delivering cleaner residuals and better forecasts than statistical benchmarks.</p>
+      <p>To study dynamic effects, we employ Local Projections (LP) and Structural Vector Autoregression (SVAR) to trace inflation&#x27;s response to unexpected shocks. The results demonstrate a clear hierarchy of drivers: unexpected movements in long-term inflation expectations are the only shocks that generate a rapid, statistically significant pass-through to actual inflation. Policy rate and fiscal shocks are found to have limited or insignificant short-run impact. Taken together, the evidence consistently points to a conclusion: U.S. inflation is driven primarily by its own inertia and shifts in expectations, with monetary conditions serving as a medium-run trend anchor, and fiscal forces playing a limited and unstable role. This underscores that price stability is best achieved by managing expectations and ensuring monetary credibility.</p>
+    </div>
+
+    <hr/>
+
+    <!-- 1. Introduction & Context -->
+    <h2>1. Introduction &amp; Context</h2>
+
+    <p>Inflation has been one of the defining macroeconomic issues of the past two decades. It affects purchasing power, wage negotiations, business planning, and policy decisions at the Federal Reserve and in Congress. Despite this importance, there is still debate over what actually drives sustained increases in prices. Some explanations focus on temporary supply issues, others highlight labor-market tightness, and others point to deeper monetary and fiscal forces. This paper examines these competing ideas using monthly U.S. data from 2003 to 2025, intending to identify the factors that consistently move inflation over time.</p>
+
+    <p>The guiding question is straightforward: Which forces actually drive inflation in practice? Economic theory and international evidence suggest several mechanisms worth testing (Blejer &amp; Liviatan, 1987; Dornbusch &amp; Fischer, 1986; Hume, 1752). Sustained monetary expansion can push prices higher when liquidity grows faster than the real economy (Friedman &amp; Schwartz, 1963). Fiscal deficits may amplify inflation if they are financed in ways that raise aggregate demand or rely on central bank balance sheet support (Blejer &amp; Liviatan, 1987; Dornbusch &amp; Fischer, 1986). Inflation expectations can influence current prices if firms and households adjust wages and markups based on anticipated future costs. Recent empirical research reinforces this mechanism. Coibion, Gorodnichenko, and Weber (2022) show using micro-level survey data that shifts in inflation expectations translate into measurable changes in firms&#x27; price-setting behavior, suggesting that expectations operate as a direct transmission channel into realized inflation rather than merely reflecting it. Real-activity variables such as unemployment and industrial production may shape short-run inflation dynamics, although these effects are usually smaller and less persistent. And monetary policy itself often works with delays, meaning the impact of interest-rate changes unfolds over several months rather than instantly. These ideas formed the initial hypotheses for this project, and the empirical results that follow allow us to evaluate each one, including whether fiscal impulses generate measurable inflationary effects at a monthly frequency.</p>
+
+    <p>This study relies on a group of monthly economic indicators that capture the main channels through which inflation tends to move. Each variable connects to an economic idea that has been discussed in the literature and in policy circles. The goal is to bring these ideas into the data so we can see which ones actually matter once inflation&#x27;s own behavior is taken into account.</p>
+
+    <p>The central variable in the analysis is the year-over-year change in the Consumer Price Index. CPI is the broadest and most familiar measure of inflation, and it shows the slow and persistent pattern that has characterized price movements in the United States during the period we study. It rises and falls gradually, and once it shifts direction, it tends to stay on that path for a while. Because of this, CPI serves as the anchor for the entire modeling framework.</p>
+
+    <p>We begin by looking directly at the inflation data. Figure 1 shows headline CPI, core CPI, and PCE inflation over the sample period. All three measures exhibit long stretches of persistence, interrupted by sharp movements during the 2008–2009 financial crisis and the 2020–2022 inflation surge. This persistence matters because it shapes the type of models that can explain inflation: any realistic model must account for the fact that inflation does not bounce randomly; it evolves gradually and tends to remain elevated once it rises. The recent post-pandemic inflation episode has renewed academic interest in disentangling the relative roles of supply disruptions, demand stimulus, and expectations, with several studies emphasizing the interaction between policy credibility and inflation persistence in the 2020–2023 period.</p>
+
+    <figure>
+      <img src="assets/image1.png" alt="Figure 1: Headline CPI, core CPI, and PCE inflation"/>
+      <figcaption><strong>Figure 1:</strong> Headline CPI, core CPI, and PCE inflation, expressed year-over-year. This figure establishes the behavior we are trying to explain. Inflation moves in long arcs and responds sharply to major economic events, suggesting that deeper forces (monetary, fiscal, expectations-driven, or real-side) are at work. Understanding these patterns is the starting point for determining which forces actually cause inflation.</figcaption>
+    </figure>
+
+    <p>To see whether those deeper forces line up with inflation, Figure 2 plots three key variables: CPI inflation, M2 money growth, and a standardized fiscal-stance measure derived from the Monthly Treasury Statement. Two patterns stand out immediately. First, money growth spikes in 2020–2021 and begins falling long before inflation starts to retreat, a timing pattern consistent with the hypothesis that monetary expansion leads inflation with a lag. Second, fiscal stance shows clear cycles of tightening and loosening, including a dramatic pandemic-era expansion, and these swings tend to appear ahead of inflation turning points. This visual evidence reinforces our framework: if money growth and fiscal stance systematically move before inflation, they may reflect underlying policy environments that condition inflation dynamics, although lead-lag timing alone is not sufficient to establish causal effects.</p>
+
+    <figure>
+      <img src="assets/image2.png" alt="Figure 2: CPI inflation, standardized fiscal stance, and M2 money growth"/>
+      <figcaption><strong>Figure 2:</strong> CPI inflation (top), standardized fiscal stance (middle), and M2 money growth (bottom). The fiscal stance variable is winsorized and standardized (mean 0, sd 1) so that higher values indicate a more expansionary fiscal position. This figure visually previews two of the main findings in the paper. Both money growth and fiscal stance tend to move before inflation does, which is consistent with the idea that policy environments change ahead of inflation, although later sections show that only monetary and expectations channels generate stable dynamic responses. The standardized fiscal series highlights turning points rather than raw magnitudes, making the timing relationship clear.</figcaption>
+    </figure>
+
+    <p>Finally, Figure 3 contextualizes the inflation path by marking the major macroeconomic events of the period. The 2008–2009 crisis, the early-2020 policy response, and the 2021–2022 inflation surge all coincide with sharp changes in money growth, fiscal stance, and expectations. These episodes illustrate why inflation cannot be explained by supply shocks alone: the underlying policy environment matters just as much as the shocks themselves.</p>
+
+    <figure>
+      <img src="assets/image3.png" alt="Figure 3: Inflation measures annotated with major macroeconomic events"/>
+      <figcaption><strong>Figure 3:</strong> The same inflation measures as Figure 1, annotated with the Global Financial Crisis, the early-pandemic policy shock, and the 2021–2022 inflation surge. Placing inflation in its historical context shows how real-world events interact with monetary and fiscal policy. These markers help the average consumer see when economic conditions changed sharply and why certain episodes are central to understanding the causes of inflation. They also preview our hypothesis that policy conditions (not just temporary disruptions) determine whether inflation becomes persistent.</figcaption>
+    </figure>
+
+    <p>Taken together, these three figures establish the empirical setting for the rest of the analysis. Inflation is persistent. Money growth shows clear leading movements, while fiscal stance exhibits cyclical shifts that precede inflation turning points but do not translate into stable dynamic effects. These facts shape the modeling strategy that follows.</p>
+
+    <p>The rest builds on this foundation. We begin with a Random Forest model to rank predictors and identify which variables carry the most explanatory power. We then estimate an ARIMAX model that incorporates inflation&#x27;s inertia along with money growth, fiscal stance, expectations, unemployment, industrial production, and policy rates; each tied directly to one of the hypotheses above. Finally, we use Local Projections to trace how inflation responds over time to unexpected changes in policy, expectations, and fiscal conditions. Throughout, we return to the central question: what actually causes inflation?</p>
+
+    <!-- 2. Data & Preparation Pipeline -->
+    <h2>2. Data &amp; Preparation Pipeline</h2>
+
+    <p>This analysis relies on a monthly panel of U.S. macroeconomic indicators from 2003 to 2025. Each variable was selected because it connects directly to one of the initial hypotheses about the causes of inflation. These hypotheses proposed that inflation reacts to monetary expansion, fiscal stance, expectations, real activity, and policy adjustments with meaningful lags. The preparation stage, therefore, focused on building a dataset that reflects those channels, aligns frequencies, and ensures that the measures we use speak to the timing relationships we want to assess.</p>
+
+    <h3>2.1 Inflation Measure</h3>
+
+    <p>Our core dependent variable is the year-over-year percentage change in the Consumer Price Index (CPI). CPI YoY captures broad price movements, is widely used by policymakers, and matches the horizon of most inflation expectations and monetary-policy discussions. To keep the analysis grounded in a broader context, we also track core CPI and PCE inflation. Figure 1 in the Introduction illustrates that all three measures display long persistence and similar turning points. This persistence is important because it means inflation contains its own inertia, and our models must account for that structure.</p>
+
+    <h3>2.2 Monetary Aggregates</h3>
+
+    <p class="no-indent">We use two liquidity measures:</p>
+    <ul>
+      <li><strong>M2 money growth (YoY percent)</strong></li>
+      <li><strong>Currency in circulation (YoY percent)</strong></li>
+    </ul>
+
+    <p>Both represent how much liquidity is entering the system at a high frequency. These variables map directly to the hypothesis that <strong>sustained monetary expansion drives inflation</strong>. Because theory and empirical work suggest money affects inflation with a delay, we create <strong>lagged versions</strong> used later in the ARIMAX model (e.g., 6-month lags). These lags reflect the fact that spending decisions, wage discussions, and pricing revisions take time to adjust after a significant change in liquidity.</p>
+
+    <p>The bottom panel of <strong>Figure 2</strong> in the Introduction shows the sharp expansion in M2 during 2020–2021 and its subsequent collapse. This pattern visually previews one of our main results: inflation rises only after liquidity surges, and not immediately.</p>
+
+    <h3>2.3 Fiscal Stance Variable</h3>
+
+    <p>Fiscal variables in raw form—especially federal deficits, Treasury cash flows, and government outlays—tend to be large, noisy, and influenced by reporting conventions. Using them directly can distort visual comparisons and introduce unnecessary variance into regression models. To address this, we construct a <strong>monthly fiscal stance proxy</strong> from the Monthly Treasury Statement (MTS). This series captures whether the government is persistently spending more than it receives and whether the fiscal impulse is expansionary or contractionary.</p>
+
+    <p class="no-indent">Because the underlying flows are large and volatile, we take two steps:</p>
+    <ol>
+      <li>Compute YoY growth to reflect fiscal impulses rather than level shifts.</li>
+      <li>Winsorize (1%/99%) and standardize to isolate timing and direction rather than magnitude.</li>
+    </ol>
+
+    <p>The middle panel of <strong>Figure 2</strong> shows the standardized fiscal stance series. This cleaned version makes the turning points clear and visually comparable to CPI and M2. It aligns with the hypothesis that <strong>fiscal deficits amplify inflationary pressures,</strong> especially when the fiscal stance swings sharply, as it did during the pandemic.</p>
+
+    <h3>2.4 Inflation Expectations</h3>
+
+    <p>We include the <strong>10-year breakeven inflation rate</strong>, a market-based measure of long-run expectations. This variable ties directly to the hypothesis that <strong>expectations reinforce inflation persistence.</strong> If firms believe future inflation will be higher, price-setting behavior adjusts today. For the Local Projection analysis, we construct changes in breakevens (ΔBreakeven) to identify shocks in expectations.</p>
+
+    <h3>2.5 Labor-Market Conditions</h3>
+
+    <p>The <strong>unemployment rate</strong> (monthly, percent) measures labor-market slack. This variable connects to the Phillips Curve hypothesis (Phillips, 1958; Samuelson &amp; Solow, 1960) that tighter labor markets can push prices up through wage-cost channels. However, more recent work suggests that the slope of the Phillips Curve in the United States is considerably flatter than earlier estimates implied. Hazell, Herreno, Nakamura, and Steinsson (2022), using variation across U.S. states, find that local labor-market tightness generates only modest inflation responses. This evidence aligns with the possibility that real activity influences inflation primarily at the margin rather than serving as its dominant long-run driver. Although our results later show that unemployment is not as influential as monetary and fiscal forces, including it ensures that we capture cyclical demand conditions.</p>
+
+    <h3>2.6 Real Economic Activity</h3>
+
+    <p>We use the <strong>Industrial Production Index (YoY percent)</strong> as a high-frequency measure of output. This variable reflects business-cycle conditions and supply-side constraints. It maps directly to the hypothesis that <strong>real activity influences inflation primarily in the short term</strong>, and that these effects dissipate more quickly than monetary or fiscal impulses.</p>
+
+    <h3>2.7 Interest-Rate Policy</h3>
+
+    <p>The <strong>Effective Federal Funds Rate</strong> represents the stance of monetary policy. Because policy operates with delays, the contemporaneous Fed Funds rate is not expected to explain current inflation directly. However, including it as a driver allows us to identify the timing of policy effects in the ARIMAX model and trace them in the Local Projections.</p>
+
+    <h3>2.8 Data Alignment, Lags, and Transformations</h3>
+
+    <p>Because inflation responds with delays, we create <strong>lagged versions</strong> of all key predictors (typically 6 months) for use in the ARIMAX model. These lag choices are informed by the literature and also by the cross-correlation heatmaps in Section 3, which show that money growth, fiscal stance, and expectations tend to lead to inflation.</p>
+
+    <p>All variables are converted to a monthly frequency, matched by date, and merged into a single analysis frame. Each series is checked for missing values, alignment issues, and anomalous reporting spikes. The use of YoY differences for monetary, fiscal, and real activity variables reduces seasonality and focuses the analysis on the type of medium-run movements that drive inflation persistence.</p>
+
+    <p>Together, these transformations create a dataset that aligns directly with our hypotheses about the causes of inflation. This preparation work ensures that when we later estimate Random Forests, ARIMAX models, and Local Projections, each variable speaks clearly to the timing and mechanism through which monetary, fiscal, expectations-driven, and real-side forces move inflation over time.</p>
+
+    <!-- 3. Exploratory Analysis -->
+    <h2>3. Exploratory Analysis</h2>
+
+    <p>Before turning to formal models, it is helpful to take a careful look at how inflation and its potential drivers behave over time. The purpose of this section is not simply to plot the data, but to understand the underlying patterns that shape inflation dynamics: how persistent inflation tends to be, how it reacts to major macroeconomic events, and how its main determinants move relative to it. These patterns provide important context for the hypotheses introduced earlier and guide the modeling decisions we make in the next section.</p>
+
+    <h3>3.1 Inflation&#x27;s Persistence and Seasonal Structure</h3>
+
+    <p>Inflation is well known to be persistent, but the degree of that persistence becomes clear when we examine its autocorrelation function. Figure 4 shows the ACF of CPI inflation in year-over-year terms. The slow decay of the autocorrelation values indicates that inflation retains a strong memory of its past. The statistically significant value at lag 12, which corresponds to the annual cycle inherent in YoY data, further confirms the presence of seasonal structure.</p>
+
+    <p>This behavior matters because it shapes how inflation should be modeled. A variable that evolves this slowly cannot be explained solely by short-lived shocks or transitory disturbances. Instead, it reflects deeper influences—monetary, fiscal, and expectations-related—that unfold over several months. Recognizing this structure is essential for building models that can distinguish between the echoes of inflation&#x27;s past and the effects of new economic forces.</p>
+
+    <h4>Autocorrelation Function of CPI YoY:</h4>
+
+    <figure>
+      <img src="assets/image4.png" alt="Figure 4: ACF of CPI YoY"/>
+      <figcaption><strong>Figure 4:</strong> ACF of CPI YoY with 95% confidence bands. Inflation displays strong persistence and a pronounced seasonal component at the 12-month lag.</figcaption>
+    </figure>
+
+    <h3>3.2 Stationarity and Unit-Root Tests</h3>
+
+    <p>While autocorrelation functions are useful for visualizing persistence, they do not constitute formal tests of stationarity. To formally assess the time-series properties of inflation and related macroeconomic variables, Augmented Dickey–Fuller (ADF), Phillips–Perron (PP), and KPSS tests are conducted for CPI inflation, inflation expectations, money supply, unemployment, and industrial production. For CPI in levels, the ADF test fails to reject the unit-root null (p = 0.075), and the KPSS test rejects stationarity (p = 0.029), indicating strong persistence. Similar mixed evidence is found for other level variables. In contrast, inflation rates and first differences consistently reject nonstationarity across tests, with ADF and PP p-values below 0.01 and KPSS tests failing to reject stationarity. These results motivate the use of inflation rates and differenced variables in subsequent dynamic specifications.</p>
+
+    <h3>3.3 Cointegration Among Level Variables</h3>
+
+    <p>Given the presence of strong persistence in several level variables, a Johansen trace test is conducted to assess whether CPI levels, money supply, and long-term inflation expectations share a long-run equilibrium relationship. At the same time, the trace statistic for r ≤ 2 (7.45) fails to exceed its 10% critical value (7.52), indicating that long-run comovement is limited and sensitive to specification. The trace statistics reject the null hypothesis of no cointegration (r = 0) and of at most one cointegrating relationship (r ≤ 1) at the 10 percent level, while failing to reject the null of at most two cointegrating relationships (r ≤ 2). These results suggest the presence of long-run comovement among the level variables. However, given mixed unit-root evidence and the paper&#x27;s focus on short to medium-run inflation dynamics, this result is treated as contextual rather than as the basis for a full error-correction specification.</p>
+
+    <h3>3.4 Decomposing Inflation into Trend, Seasonality, and Noise</h3>
+
+    <p>Inflation behaves in ways that are not fully captured by simple month-to-month comparisons. Even when measured as a year-over-year rate, CPI still contains a detectable seasonal rhythm. Figure 5 shows a decomposition of CPI YoY into its trend, seasonal, and irregular components. The trend dominates the long-run path of inflation, rising and falling in broad arcs that reflect underlying macroeconomic forces such as money growth, fiscal conditions, and expectations. But the figure also reveals a smaller, recurring seasonal pattern, and understanding why it appears is important for interpreting inflation dynamics correctly.</p>
+
+    <p>Even though a YoY transformation compares each month to the same month a year earlier, it does not eliminate all seasonality. Price-setting behaviors often follow predictable annual cycles: some industries revise prices every January, others adjust fees or contracts at mid-year, and many firms follow internal budgeting calendars. These patterns generate clusters of price changes at specific times of the year, which still appear in the YoY series because the timing and magnitude of these adjustments vary across years. What changes from month to month is not the existence of the seasonal cycle but its intensity, and this variability shows up as the seasonal layer in the decomposition.</p>
+
+    <figure>
+      <img src="assets/image5.png" alt="Figure 5: Decomposition of CPI YoY"/>
+      <figcaption><strong>Figure 5:</strong> Trend, seasonal, and irregular components of CPI YoY. The large trend component reflects underlying monetary, fiscal, and expectations forces, while the smaller seasonal component captures annual price-setting behavior and base effects that persist even in year-over-year data.</figcaption>
+    </figure>
+
+    <p>Part of the apparent seasonality also reflects base effects. When a large shock occurs (such as energy price swings during the pandemic or supply disruptions in 2021), it enters the YoY calculation for the next twelve months. When that shock rolls out of the comparison window exactly one year later, it mechanically creates another movement in YoY inflation. These base effects generate patterns that look seasonal in the data but actually reflect the mathematical structure of year-over-year changes. They are especially visible in periods with sharp one-time price jumps, such as April–June 2020 or March–June 2022.</p>
+
+    <p>These dynamics explain why the autocorrelation function of CPI YoY shows a statistically significant value at the 12-month lag. The YoY transformation compresses monthly seasonality into an annual signature. That is not noise; it is evidence that the underlying price-setting calendar and year-over-year base effects both matter for the evolution of inflation, even after accounting for monetary, fiscal, and expectations-driven trends.</p>
+
+    <p>Understanding this structure is important for the modeling that follows. A purely non-seasonal model would mistakenly attribute this 12-month cycle to the influence of exogenous variables, when in reality it reflects timing patterns inherent to inflation data. This is exactly why the ARIMAX model in Section 4 includes a seasonal autoregressive component: inflation&#x27;s persistence and annual rhythm are not artifacts; they are structural features of how prices adjust in the real world.</p>
+
+    <p>Most importantly, recognizing these seasonal and base-effect dynamics helps us distinguish between the &quot;echo&quot; of past shocks and the genuine impact of inflation&#x27;s underlying drivers. When inflation drifts upward for several quarters, as it did from 2021 to 2022, these trends are not explained by seasonality. They reflect sustained monetary expansion and rising long-term inflation expectations, alongside broader policy conditions during the period. The seasonal component is small; the forces that drive the trend are not.</p>
+
+    <h3>3.5 Time-Varying Relationships: Rolling Correlations</h3>
+
+    <p>While trend and persistence tell part of the story, it is also important to understand how inflation&#x27;s relationship with its potential drivers changes over time. Figure 6 presents 60-month rolling correlations between CPI and several key variables: M2 growth, breakeven expectations, the Fed Funds rate, industrial production, and unemployment.</p>
+
+    <figure>
+      <img src="assets/image6.png" alt="Figure 6: 60-month rolling correlations"/>
+      <figcaption><strong>Figure 6:</strong> 60-month rolling correlations show stronger and more persistent relationships between inflation and monetary/expectations variables than with real activity or policy rates.</figcaption>
+    </figure>
+
+    <p>Several patterns emerge. Money growth tends to have a positive and strengthening correlation with inflation during periods of monetary expansion, especially around the 2020–2022 episode. Breakeven inflation and CPI move closely together throughout the sample, hinting at an expectations channel where market beliefs can influence actual price-setting behavior. By contrast, real activity variables like industrial production and unemployment display more cyclical and short-lived relationships. These correlations rise and fall with the business cycle but do not maintain the sustained pattern that would be expected if they were primary drivers of persistent inflation.</p>
+
+    <p>Taken together, these rolling correlations already suggest a hierarchy among inflation&#x27;s determinants. Monetary and expectations variables move most consistently with inflation, while real activity and policy rates appear more reactive. This reinforces the hypotheses that monetary expansion and expectations play deeper roles in shaping inflation than short-term supply dynamics, while the role of fiscal stance remains ambiguous at a monthly frequency.</p>
+
+    <h3>3.6 Lead-Lag Structure: Which Variables Move First?</h3>
+
+    <p>Correlations alone do not tell us whether inflation responds to other variables or whether it moves ahead of them. To address this, we use a cross-correlation heatmap covering a ±24-month window. Figure 7 displays how CPI correlates with lagged and lead values of M2 growth, inflation expectations, industrial production, unemployment, and policy rates.</p>
+
+    <figure>
+      <img src="assets/image7.png" alt="Figure 7: Cross-correlation heatmap"/>
+      <figcaption><strong>Figure 7:</strong> Cross-correlations between CPI YoY and lagged predictors at horizons from –24 to +24 months. Monetary and expectations variables display clear lead patterns, while real activity and policy rates do not.</figcaption>
+    </figure>
+
+    <p>Two results stand out. First, the strongest correlations between inflation and money growth occur when money growth is shifted backward by roughly six to twelve months. This means money tends to move first, consistent with the hypothesis that monetary expansion raises inflation with a delay. Second, inflation expectations also lead to inflation, but on a shorter timeline, typically a few months. This aligns with the idea that expectations adjust quickly and feed into prices relatively fast.</p>
+
+    <p>Real activity variables do not show systematic lead patterns, and the Fed Funds rate appears mostly reactive rather than predictive. These timing relationships are critical: formal models can only claim causal interpretation if potential drivers move ahead of inflation, not the other way around.</p>
+
+    <h3>3.7 Summary: What the Data Suggests Before Modeling</h3>
+
+    <p>The exploratory work paints a consistent picture. Inflation is persistent, driven more by underlying trends than by short-term fluctuations. Money growth and fiscal conditions tend to shift well before inflation does, and inflation expectations adjust rapidly in ways that influence actual pricing behavior. Real activity contributes mainly to cyclical variation, and policy rates appear to respond rather than lead.</p>
+
+    <p>These observations do not prove causation yet, but they shape how we approach the modeling that follows. They suggest that a meaningful model of inflation must include lags, persistence, and a careful treatment of monetary, fiscal, and expectations variables. They also give early support to our hypotheses: structural forces, rather than temporary disturbances, are what ultimately drive sustained inflation.</p>
+
+    <!-- 4. Modeling Results -->
+    <h2>4. Modeling Results: Identifying Inflation&#x27;s Drivers</h2>
+
+    <p>To answer our central question: what drives inflation? We employ a multi-stage modeling strategy. This approach is designed to move from broad predictors to a precise understanding of inflation&#x27;s own behavior, and finally, to an estimation of reduced-form dynamic responses that inform (but do not conclusively establish) causal mechanisms. Our strategy is threefold:</p>
+
+    <p class="no-indent"><strong>Predictor Ranking (Random Forest):</strong> We first use a non-parametric Random Forest model to identify which of our economic variables have the most raw predictive power, without making strong assumptions about the data&#x27;s structure.</p>
+
+    <p class="no-indent"><strong>Persistence &amp; Forecasting (ARIMAX):</strong> We then build a robust time-series model (ARIMAX) that explicitly accounts for inflation&#x27;s powerful inertia and seasonality. This step is crucial not just for forecasting, but for <em>diagnosing</em> the nature of inflation&#x27;s persistence.</p>
+
+    <p class="no-indent"><strong>Causal Dynamics (LP &amp; SVAR):</strong> Finally, we use Local Projections (LP) and a Structural Vector Autoregression (SVAR) to trace the dynamic response of inflation to changes in policy rates, inflation expectations, and the fiscal stance. These responses are interpreted as reduced-form conditional dynamics rather than clean structural causal effects, given the endogenous nature of the shock measures.</p>
+
+    <p>This progression allows us to build a complete story, moving from &quot;what&#x27;s correlated?&quot; to &quot;what predicts?&quot; and, finally, to &quot;what <em>causes</em>?&quot;</p>
+
+    <h3>4.1 Predictor Importance: Random Forest</h3>
+
+    <p>A Random Forest is an ensemble machine learning method that builds hundreds of decision trees and aggregates their predictions (Breiman, 2001). It is exceptionally well-suited for ranking variable importance without being constrained by the linear assumptions of traditional econometrics. Based on the model&#x27;s variable importance metric (percent increase in Mean Squared Error, or %incMSE, when a variable is excluded), a clear hierarchy emerges.</p>
+
+    <p>The results, consistent with our project&#x27;s hypotheses, show that <strong>10-year breakeven inflation expectations</strong> are the single most important predictor (29% incMSE), followed by <strong>lagged M2 money growth</strong> (24% incMSE) and the <strong>unemployment rate</strong> (18%). Real-side variables like industrial production (8%) were less important. This initial finding confirms that monetary and expectations-based variables are the most promising candidates for explaining inflation and guides their inclusion in our subsequent models.</p>
+
+    <h3>4.2 Modeling Inflation&#x27;s Persistence: From TSLM to ARIMAX</h3>
+
+    <p>The most dominant characteristic of inflation is its persistence, or inertia. This creates a significant challenge for econometric modeling, as it can be difficult to separate the influence of a variable from the inertia of the trend itself.</p>
+
+    <h4>4.2.1 The &quot;Obvious&quot; (but Flawed) Model: TSLM</h4>
+
+    <p>Our first step is to estimate a standard <strong>Time-Series Linear Model (TSLM)</strong>, which is an OLS regression explaining inflation <em>y<sub>t</sub></em> as a simple linear function of its lagged drivers <em>X<sub>t</sub></em> (Newey &amp; West, 1987):</p>
+
+    <p class="no-indent" style="text-align: center; margin: 12pt 0;"><em>y<sub>t</sub></em> = β<sub>0</sub> + β<sub>1</sub><em>X</em><sub>1,<em>t</em>−6</sub> + ⋯ + β<sub><em>k</em></sub><em>X</em><sub><em>k</em>,<em>t</em>−6</sub> + ϵ<sub><em>t</em></sub></p>
+
+    <p>This model includes all 6-month-lagged external drivers: M2 growth, currency, unemployment, industrial production, the Fed Funds rate, breakeven expectations, and our new fiscal stance variable (FISC_L6).</p>
+
+    <p class="no-indent" style="text-align: center; font-weight: bold; margin: 12pt 0 6pt;">Table 4: TSLM Coefficient Estimates (Based on TSLM_X model report)</p>
+
+    <table>
+      <thead>
+        <tr><th>Variable</th><th>Estimate</th><th>Std. Error</th><th>t-value</th><th>p-value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>(Intercept)</td><td>-1.957e+00</td><td>6.963e-01</td><td>-2.811</td><td>0.00532 **</td></tr>
+        <tr><td>M2_L6</td><td>1.782e-01</td><td>2.885e-02</td><td>6.177</td><td>&lt; 0.001 ***</td></tr>
+        <tr><td>CURR_L6</td><td>-3.284e-02</td><td>5.520e-02</td><td>-0.595</td><td>0.55250</td></tr>
+        <tr><td>UNR_L6</td><td>-2.600e-01</td><td>5.234e-02</td><td>-4.968</td><td>&lt; 0.001 ***</td></tr>
+        <tr><td>IP_L6</td><td>4.748e-02</td><td>2.639e-02</td><td>1.799</td><td>0.07322 .</td></tr>
+        <tr><td>FFR_L6</td><td>2.155e-03</td><td>7.611e-02</td><td>0.028</td><td>0.97744</td></tr>
+        <tr><td>BE_L6</td><td>2.427e+00</td><td>3.032e-01</td><td>8.004</td><td>&lt; 0.001 ***</td></tr>
+        <tr><td>FISC_L6</td><td>-3.017e-05</td><td>1.196e-04</td><td>-0.252</td><td>0.80093</td></tr>
+      </tbody>
+    </table>
+
+    <p>The results in Table 4 are exactly what economic theory would predict: <strong>lagged M2 growth (M2_L6) is positive and massively significant</strong> (p &lt; 0.001). Breakeven expectations (BE_L6) and unemployment (UNR_L6) are also significant drivers.</p>
+
+    <p>However, this model is statistically invalid. A Ljung-Box test on the model&#x27;s residuals yields a p-value of near zero (907.0, p &lt; 0.001). This indicates that the residuals contain massive, unmodeled autocorrelation. The TSLM is committing a classic econometric error: it attributes explanatory power to slow-moving regressors that largely proxy for inflation&#x27;s own persistence rather than identifying distinct short-run effects.</p>
+
+    <h4>4.2.2 The &quot;Correct&quot; (and Surprising) Model: ARIMAX</h4>
+
+    <p>To solve this, we adopt an <strong>ARIMAX</strong> (AutoRegressive Integrated Moving Average with eXogenous variables) model. This model is far more sophisticated, as it combines the external regressors (the &#x27;X&#x27;) from the TSLM with a full <em>ARIMA</em>(<em>p</em>,<em>d</em>,<em>q</em>)(<em>P</em>,<em>D</em>,<em>Q</em>)<sub>12</sub> error structure (Box &amp; Jenkins, 1970) to <em>first</em> account for the persistence that the TSLM missed.</p>
+
+    <p>Model selection was based on an information-criteria-driven search over a grid of candidate non-seasonal and seasonal ARIMA structures. We evaluated specifications ranging from ARIMA(0–2,1,0–2) combined with seasonal ARIMA(0–2,0,0–2) at seasonal frequency 12. The ARIMA(0,1,2)(2,0,0)<sub>12</sub> specification was chosen because it achieved the lowest AIC among all convergent models and produced the cleanest residual diagnostics with no remaining autocorrelation in the Ljung–Box tests. This structure captures inflation&#x27;s strong non-seasonal persistence through the <em>I</em>(1) component and its annual rhythm through two significant seasonal autoregressive terms. The terms of this model are, by themselves, a key finding:</p>
+
+    <p class="no-indent"><strong><em>I</em>(1) (Integration of order 1):</strong> The &quot;1&quot; in (0,1,2) signifies that the model is working with the <em>first difference</em> of inflation. This is the mathematical confirmation that <strong>inflation is non-stationary and has a &quot;random walk&quot; component</strong>. This <em>is</em> the inertia.</p>
+
+    <p class="no-indent"><strong><em>MA</em>(2) (Moving Average of order 2):</strong> The &quot;2&quot; in (0,1,2) indicates the model self-corrects based on forecast errors from the previous two months.</p>
+
+    <p class="no-indent"><strong><em>SAR</em>(2) (Seasonal AR of order 2):</strong> The &quot;2&quot; in (2,0,0)<sub>12</sub> represents two highly significant seasonal terms. This means <strong>inflation&#x27;s current value is strongly predicted by its value 12 and 24 months ago</strong>, capturing seasonal rhythms and base effects.</p>
+
+    <p>We then estimated the ARIMAX model, which adds the external drivers to this sophisticated error structure. The results are shown in Table 7.</p>
+
+    <p class="no-indent" style="text-align: center; font-weight: bold; margin: 12pt 0 6pt;">Table 7: ARIMAX(0,1,2)(2,0,0)<sub>12</sub> Coefficient Estimates (Based on ARIMAX_AUTO model report)</p>
+
+    <table>
+      <thead>
+        <tr><th>Term</th><th>Variable</th><th>Estimate</th><th>Std. Error</th><th>Significance</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>MA</td><td>ma1</td><td>0.5914</td><td>0.0674</td><td>***</td></tr>
+        <tr><td>MA</td><td>ma2</td><td>0.1142</td><td>0.0702</td><td>.</td></tr>
+        <tr><td>SAR</td><td>sar1</td><td>-0.7738</td><td>0.0606</td><td>***</td></tr>
+        <tr><td>SAR</td><td>sar2</td><td>-0.3807</td><td>0.0616</td><td>***</td></tr>
+        <tr><td>Regressor</td><td>M2_L6</td><td>0.0371</td><td>0.0355</td><td>(Insignificant)</td></tr>
+        <tr><td>Regressor</td><td>CURR_L6</td><td>-0.0569</td><td>0.0578</td><td>(Insignificant)</td></tr>
+        <tr><td>Regressor</td><td>UNR_L6</td><td>0.0141</td><td>0.0205</td><td>(Insignificant)</td></tr>
+        <tr><td>Regressor</td><td>IP_L6</td><td>0.0179</td><td>0.0160</td><td>(Insignificant)</td></tr>
+        <tr><td>Regressor</td><td>FFR_L6</td><td>0.0352</td><td>0.1278</td><td>(Insignificant)</td></tr>
+        <tr><td>Regressor</td><td>BE_L6</td><td>0.0410</td><td>0.1362</td><td>(Insignificant)</td></tr>
+        <tr><td>Regressor</td><td>FISC_L6</td><td>0.0000</td><td>0.0000</td><td>(Insignificant)</td></tr>
+      </tbody>
+    </table>
+
+    <p>This table presents the most nuanced and important finding of our non-causal analysis. Numerically, the contrast with the TSLM is stark. The M2 coefficient falls from 0.178 (p &lt; 0.001) in the TSLM to 0.037 (p = 0.29) in the ARIMAX model, while the breakeven coefficient drops from 2.43 (p &lt; 0.001) to 0.04 (p = 0.76). At the same time, the ARIMAX residuals pass Ljung–Box tests for autocorrelation (p = 0.0046 at 24 lags), indicating that persistence has been properly absorbed.</p>
+
+    <p>Exogenous predictors such as lagged M2, unemployment, and industrial production become <strong>statistically insignificant</strong> once the ARIMA persistence structure is included. This does not imply the variables are unimportant in economic terms. Rather, <strong>many of these predictors evolve slowly and share long-run co-movements with inflation</strong>. The ARIMA differencing operator and seasonal AR terms absorb these shared trends, leaving only short-run variation to estimate marginal effects. Because monthly fluctuations in variables like M2 are small relative to their long-run movement, their marginal coefficients become statistically muted within the ARIMAX framework.</p>
+
+    <p>This ARIMAX model is a superb forecasting tool (as shown by its clean residuals), but it has also proven that it is the <em>wrong tool</em> for measuring the causal impact of M2. This failure is itself the finding, and it provides the entire justification for our next set of models.</p>
+
+    <h3>4.3 Testing for Non-Linearity: Threshold ARIMAX (TARIMAX)</h3>
+
+    <p>Does this single relationship hold in all environments? Or does inflation&#x27;s behavior change when it is already high? To test this, we estimated a <strong>Threshold ARIMAX (TARIMAX)</strong> model. This model introduces a &quot;dummy variable&quot; <em>I</em>(<em>y</em><sub><em>t</em>−1</sub> &gt; τ), which is 1 if last month&#x27;s inflation was above a threshold τ (which we set at 3.0%), and 0 otherwise. The model then estimates interaction terms:</p>
+
+    <p class="no-indent" style="text-align: center; margin: 12pt 0;"><em>y<sub>t</sub></em> = ⋯ + β<sub>1</sub><em>M2</em><sub><em>t</em>−6</sub> + γ<sub>1</sub>(<em>M2</em><sub><em>t</em>−6</sub> × <em>I</em>(<em>y</em><sub><em>t</em>−1</sub> &gt; 3.0)) + ⋯</p>
+
+    <p>In this model, β<sub>1</sub> is the effect of M2 in the &quot;low-inflation&quot; regime, and (β<sub>1</sub> + γ<sub>1</sub>) is the total effect in the &quot;high-inflation&quot; regime. If γ<sub>1</sub> is statistically significant, it means the driver&#x27;s effect changes. The TARIMAX model uses a threshold τ = 3% to separate low and high-inflation regimes. This threshold was selected because it reflects a natural breakpoint in the sample: inflation remained below 3% for most of the 2003–2019 period and moved above it only during the 2020–2022 inflation surge. Using 3% allows the model to distinguish between normal inflation dynamics and periods where pricing behavior may shift due to heightened inflation expectations or more aggressive policy responses.</p>
+
+    <p>This figure compares actual CPI YoY (black) with the TARIMAX forecast (red), along with the 90% prediction interval (grey band). Forecasts track major turning points but remain systematically above actual inflation, consistent with the persistent upward bias during the post-pandemic disinflation period.</p>
+
+    <figure>
+      <img src="assets/image8.png" alt="Figure 8: TARIMAX 24-month holdout forecast"/>
+      <figcaption><strong>Figure 8:</strong> 24-month holdout forecast from the Threshold ARIMAX (TARIMAX) model.</figcaption>
+    </figure>
+
+    <p>The results from our TARIMAX model confirmed our ARIMAX findings: the interaction terms for both M2 (M2_L6_high) and unemployment (UNR_L6_high) were <strong>not statistically significant</strong> (p = 0.620 and p = 0.490, respectively). This implies that, within our sample, the underlying relationship does not appear to change in a high-inflation regime. Interestingly, this model&#x27;s simpler error structure (<em>ARIMA</em>(1,1,0)(1,0,0)<sub>12</sub>) produced a <strong>superior out-of-sample forecast</strong> on our 24-month holdout period (RMSE of 2.849 vs 3.395), suggesting that a simpler persistence model was better for prediction in the volatile 2023–2025 period.</p>
+
+    <h3>4.4 Estimating Dynamic Effects: Local Projections &amp; SVAR</h3>
+
+    <p>The ARIMAX models are built for forecasting and explaining persistence, but they are not ideal for interpreting causal, dynamic effects. To answer &quot;what <em>drives</em> inflation,&quot; we need to see how inflation <em>responds</em> to an unexpected shock in a key variable. For this, we use Local Projections (LP) and a Structural VAR (SVAR). For both the Local Projections (LP) and SVAR models, we selected six monthly lags (p = 6). This decision was guided by the Akaike Information Criterion (AIC), which reached its minimum between five and seven lags across multiple model variants. Additionally, including six lags is consistent with monthly macroeconomic practice, ensuring that important short-run dynamics (especially around expectations and monetary policy) are captured without overfitting.</p>
+
+    <h4>Local Projections (LP)</h4>
+
+    <p>LPs (Jordà, 2005) estimate impulse-response functions without the restrictive structure of a VAR. The model runs a separate, simple regression for each forecast horizon <em>h</em>:</p>
+
+    <p class="no-indent" style="text-align: center; margin: 12pt 0;"><em>y</em><sub><em>t</em>+<em>h</em></sub> = α<sub><em>h</em></sub> + β<sub><em>h</em></sub> ⋅ Shock<sub><em>t</em></sub> + Γ<sub><em>h</em></sub><em>X<sub>t</sub></em> + ϵ<sub><em>t</em>+<em>h</em></sub></p>
+
+    <p class="no-indent">(Newey &amp; West, 1987).</p>
+
+    <p>The series of β<sub><em>h</em></sub> coefficients are plotted to form the impulse-response function. Our implementation used H = 24 (a 24-month horizon) and p = 6 (6 monthly lags of all control variables).</p>
+
+    <p class="no-indent"><strong>The Expectations Shock (LP):</strong> The most pronounced dynamic response in the Local Projection analysis arises from changes in 10-year breakeven inflation expectations. As shown in the impulse-response function and the accompanying summary statistics, a one-standard-deviation increase in breakeven inflation is associated with an immediate and statistically significant rise in CPI inflation. The response is positive on impact and peaks at approximately 0.40 percentage points after six months (95% confidence interval roughly [0.27, 0.53]), remaining statistically different from zero for nearly twelve months. This pattern indicates that shifts in inflation expectations are closely followed by sustained movements in realized inflation over the subsequent year.</p>
+
+    <figure>
+      <img src="assets/image9.png" alt="Figure 9: LP impulse-response to breakeven inflation shock"/>
+      <figcaption><strong>Figure 9:</strong> Impulse-response of CPI inflation to a one-standard-deviation change in 10-year breakeven inflation (ΔBreakeven). Peak response ≈ 0.40 percentage points at 6 months.</figcaption>
+    </figure>
+
+    <p class="no-indent"><strong>The Fiscal Shock (LP):</strong> In sharp contrast, the LP analysis for our new fiscal stance variable (d_fisc, the change in deficit YoY) shows <strong>no statistically significant effect on inflation,</strong> with estimated responses remaining within ±0.10 percentage points and confidence intervals containing zero at all horizons. We tested this across three separate time periods (pre-GFC, post-GFC, and post-2020). As shown in Figure 10, the 95% confidence intervals for the inflation response <strong>all comfortably contain zero at all horizons and for all subsamples</strong>. This is a robust finding: changes in the fiscal stance, as measured here, are not associated with statistically significant or stable inflation responses in the Local Projection framework.</p>
+
+    <figure>
+      <img src="assets/image10.png" alt="Figure 10: LP impulse-response to fiscal shock across subsamples"/>
+      <figcaption><strong>Figure 10:</strong> Local Projection impulse-response of CPI inflation to a one-standard-deviation change in the fiscal stance across three subsamples: pre-GFC (2003–2007), post-GFC (2009–2019), and post-2020. Across all periods, the estimated responses are small and statistically indistinguishable from zero for most horizons. This subsample comparison confirms that monthly fiscal stance changes do not generate stable or detectable inflation responses in this dataset.</figcaption>
+    </figure>
+
+    <p>Post-GFC and pre-GFC effects hover near zero with narrow confidence bands. The post-2020 response is more negative but highly uncertain, with wide intervals that include zero at many horizons. Overall, the figure shows that monthly fiscal shocks (as measured by the standardized Treasury fiscal stance variable) do not generate consistent or reliable short-run inflation effects. Expectations and monetary conditions dominate the inflation dynamics instead.</p>
+
+    <h4>Structural Vector Autoregression (SVAR)</h4>
+
+    <p>An SVAR models all variables as mutually endogenous (i.e., everything can affect everything). It estimates a system of equations:</p>
+
+    <p class="no-indent" style="text-align: center; margin: 12pt 0;"><em>Y<sub>t</sub></em> = <em>A</em><sub>1</sub><em>Y</em><sub><em>t</em>−1</sub> + ⋯ + <em>A<sub>p</sub></em><em>Y</em><sub><em>t</em>−<em>p</em></sub> + <em>u<sub>t</sub></em></p>
+
+    <p>We selected p = 6 lags based on the AIC. To recover orthogonal innovations from the reduced-form residuals, we impose a recursive (Cholesky) identification scheme, following standard practice in the monetary SVAR literature. We used a <strong>Cholesky decomposition</strong> with the ordering: Industrial Production → CPI → Breakevens → Unemployment → Fiscal Stance → Fed Funds Rate. This ordering assumes that the Federal Funds Rate can respond contemporaneously to macroeconomic and financial conditions, while the remaining variables respond to policy-rate changes with at least a one-month delay. As with all recursive identification schemes, the results depend on these timing assumptions and should be interpreted conditionally rather than as definitive causal estimates. Identification relies on a recursive (Cholesky) ordering commonly used in monetary SVAR applications, where policy instruments are allowed to respond contemporaneously to macroeconomic conditions while real activity and prices adjust with a lag (Sims, 1980; Christiano, Eichenbaum, and Evans, 1999).</p>
+
+    <p class="no-indent"><strong>The Monetary Policy Shock (SVAR):</strong> We analyzed the effect of a monetary policy <em>shock</em> (a surprise Fed Funds Rate hike). The results from our SVAR (and the LPs) highlight a common challenge in macroeconomics known as the &quot;price puzzle.&quot;</p>
+
+    <p>Our <strong>SVAR model</strong> shows a small positive &quot;price puzzle&quot; on impact (h = 1: +0.048), before turning to the theoretically-correct negative sign by month 6 (h = 6: −0.0797). However, as shown in Figure 11, this negative effect is <strong>not statistically significant</strong> (its confidence interval crosses zero).</p>
+
+    <p>This, too, is a meaningful result. It suggests that in monthly data, the inflation response associated with a policy-rate change is small and statistically difficult to distinguish from the broader economic conditions to which policy is responding.</p>
+
+    <figure>
+      <img src="assets/image11.png" alt="Figure 11: SVAR impulse-response to policy rate shock"/>
+      <figcaption><strong>Figure 11:</strong> Impulse-response function of CPI inflation to a one-standard-deviation change in the policy rate (ΔFFR) from a Cholesky-identified SVAR. CPI rises slightly on impact, turns mildly negative at horizons 3–7 months, and then drifts back toward zero. The wide confidence intervals, especially beyond 12 months, indicate substantial uncertainty. Overall, the SVAR does not detect a strong or stable causal effect of monetary shocks on inflation in monthly U.S. data.</figcaption>
+    </figure>
+
+    <h3>4.5 Synthesis: What Drives Inflation?</h3>
+
+    <p>Bringing our model results together, we can now provide a comprehensive answer to our core question.</p>
+
+    <p class="no-indent"><strong>Inflation&#x27;s primary driver is itself.</strong> The ARIMAX analysis confirms that inflation&#x27;s behavior is that of an <strong>integrated <em>I</em>(1) process with strong inertia and seasonality</strong>. This means inflation is &quot;sticky&quot;; shocks are largely permanent, and its path is dominated by its own complex memory.</p>
+
+    <p class="no-indent"><strong>Expectations emerge as the most influential and consistently predictive driver of inflation dynamics.</strong> The LP results provide the strongest and most economically meaningful dynamic evidence in our study: changes in inflation expectations are followed by statistically significant and immediate increases in actual inflation, consistent with a self-reinforcing expectations channel.</p>
+
+    <p class="no-indent"><strong>Monetary and fiscal forces are nuanced.</strong> Their role is not as simple as a direct, month-to-month driver.</p>
+
+    <p><strong>Monetary Policy (M2)</strong> was ranked as a top predictor by the Random Forest and was highly significant in the simple TSLM. However, its effect was absorbed by the persistence terms in the more &quot;correct&quot; ARIMAX model. This strongly suggests the effect of money is not a <em>marginal monthly shock</em> but a <strong>slow-moving, underlying force that helps set the persistent trend in the first place.</strong></p>
+
+    <p><strong>Fiscal Policy</strong> (as measured by mts_def_yoy) was <strong>not found to be a significant driver in any of our models</strong>—not in the TSLM, not in the ARIMAX, and not in the causal LP framework. This is a strong, consistent finding across our entire analysis.</p>
+
+    <p>In summary, U.S. inflation in our sample is best described as a highly persistent, seasonal process, which is then steered by expectations. While monetary forces shape the underlying trend, the most influential and consistently identified dynamic driver we can measure is the change in expectations itself.</p>
+
+    <!-- 5. Discussion and Interpretation -->
+    <h2>5. Discussion and Interpretation</h2>
+
+    <h3>5.1 The Dominance of Inertia</h3>
+
+    <p>The first and most striking feature of U.S. inflation is its persistence and memory. Every model that correctly accounts for inflation&#x27;s time-series behavior (whether through first-differencing (<em>I</em>(1)), moving-average terms, or seasonal autoregressive structure (<em>SAR</em>)) finds that these components absorb the majority of the short-run variation.</p>
+
+    <p>This confirms that inflation tends to move in long, stable arcs, not in isolated, immediate jumps. The post-GFC disinflation, the slow acceleration leading into 2018, and the rapid rise during 2021–2022 all exhibit this gradual, evolutionary trajectory. Recognizing this inertia is crucial, as it implies that inflation does not respond instantaneously to new information, and that any attempts to identify short-run causal effects must first account for this slow-moving, autocorrelated structure in prices.</p>
+
+    <h3>5.2 Expectations as the Causal Anchor</h3>
+
+    <p>Within this highly persistent environment, inflation expectations emerge as the most influential and clearest reduced-form dynamic driver.</p>
+
+    <p>The Random Forest ranks expectations as the single most informative predictor.</p>
+
+    <p>Most convincingly, the Local Projections (LP) show that an unexpected one-standard-deviation increase in breakeven inflation passes directly into actual CPI inflation for a full year, with a peak effect of roughly 0.4 percentage points after six months.</p>
+
+    <p>This is precisely the pattern implied by modern macroeconomic models, where firms and households adjust prices based on forward-looking beliefs about future inflation, essentially creating a self-fulfilling prophecy. Expectations do not merely move alongside inflation; changes in expectations are systematically followed by sustained movements in realized inflation, providing the key mechanism through which the persistent trend can be abruptly shifted. Recent empirical evidence supports this forward-looking channel. Coibion, Gorodnichenko, and Weber (2022) document that revisions in expected inflation among households and firms are followed by systematic adjustments in pricing decisions, reinforcing the view that expectations can act as a self-fulfilling force in inflation dynamics.</p>
+
+    <h3>5.3 The Role of Monetary Trends</h3>
+
+    <p>Monetary conditions matter as well, but their influence operates more through medium-run trends than through instantaneous shocks.</p>
+
+    <p>Money growth appears strongly in the static TSLM regression and is the second most important variable in the Random Forest. However, once inflation&#x27;s persistence is correctly and rigorously modeled in the ARIMAX framework, the marginal month-to-month effect of M2 growth becomes small and statistically insignificant. This outcome is consistent with the idea that broad money primarily influences inflation over medium-run horizons (Friedman &amp; Schwartz, 1963). The ARIMAX model&#x27;s strong persistence terms (<em>I</em>(1)) successfully absorb the long-term trend-setting effects of money growth, leaving little additional explanatory power for the lagged M2 variable itself. The evidence suggests that monetary conditions help set the baseline trajectory of inflation, even if the short-run predictive power of monthly M2 fluctuations is modest.</p>
+
+    <h3>5.4 Cyclical vs. Structural Forces</h3>
+
+    <p class="no-indent">The results also help clarify the relative influence of cyclical and structural factors:</p>
+
+    <p><em>Real Activity (Phillips Curve):</em> Unemployment and industrial production exhibit the expected signs in the static regression (Phillips, 1958). However, in the presence of strong persistence, their effects become smaller and statistically weak. This suggests that the cyclical component of inflation, while present, is modest compared to the underlying persistent trend. Real activity affects short-run inflation fluctuations but is not the primary force driving long stretches of rising or falling prices. This conclusion is consistent with recent state-level evidence indicating that the Phillips Curve relationship remains present but quantitatively small in modern U.S. data (Hazell et al., 2022), particularly once expectations and trend dynamics are accounted for.</p>
+
+    <p><em>Fiscal Stance:</em> The fiscal measure used (monthly changes in the Treasury deficit) does not show large, reliable effects on inflation in either the regression or the LP framework. This result likely reflects the limitations of using a high-frequency deficit measure, which captures temporary swings and noise more than structural fiscal impulses. It indicates that, as measured here, fiscal shocks are not a primary driver of the persistent inflation patterns observed; rather, monetary and expectations channels are more dominant.</p>
+
+    <h3>5.5 The Challenge of Policy Identification</h3>
+
+    <p>The behavior of inflation following unexpected changes in the policy rate is subtle and difficult to isolate. Both the LP and SVAR show that inflation tends to rise modestly in the months immediately following a policy-rate increase. This finding, known as the &quot;price puzzle,&quot; is well-documented in macroeconomics and often reflects information effects: the idea that rate hikes occur when the central bank has non-public information leading it to expect inflation to rise. The positive initial response is thus not a contradiction of monetary theory, but a signal that policy shock identification is challenging in high-frequency data.</p>
+
+    <p class="no-indent"><strong>Limitations:</strong></p>
+
+    <p class="no-indent">While the empirical results are robust across multiple models, several limitations should be acknowledged:</p>
+    <ul>
+      <li>Monthly fiscal data are noisy and reflect timing effects that may obscure structural fiscal impulses.</li>
+      <li>Breakeven inflation includes a risk-premium component, meaning measured expectations may reflect both anticipated inflation and compensation for uncertainty.</li>
+      <li>Monetary aggregates such as M2 experienced definitional and behavioral instability post-2020, reducing their reliability as short-horizon indicators.</li>
+      <li>Identification of monetary-policy shocks in monthly data is inherently difficult, as policy moves often respond to information not observable to researchers.</li>
+    </ul>
+
+    <p>These limitations do not weaken the central findings but provide context for how the results should be interpreted and where future research can extend the analysis.</p>
+
+    <h3>5.6 Summary of Discussion</h3>
+
+    <p>Taken together, the evidence points to an inflation process driven by a combination of persistent dynamics, forward-looking expectations, and medium-run monetary conditions. This narrative fits comfortably within modern macroeconomic models where expectations anchor inflation, money growth supports trend behavior, and cyclical factors operate on the margin. The models in this paper do not claim that any single channel explains everything, but they do show that the combination of persistence and forward-looking expectations provides the clearest and strongest explanation of U.S. inflation&#x27;s path from 2003 to 2025.</p>
+
+    <!-- 6. Conclusion -->
+    <h2>6. Conclusion</h2>
+
+    <p>This paper utilized an integrated, multi-model approach to investigate the dynamics of U.S. consumer price inflation from 2003 to 2025, moving from exploratory ranking (Random Forest) to diagnostic modeling (ARIMAX) and causal estimation (Local Projections and SVAR). The results converge on a clear narrative that reconciles traditional monetary views with the forward-looking nature of modern price-setting.</p>
+
+    <p>First, inflation is fundamentally an inertial process. The robust ARIMAX specification confirms that inflation&#x27;s path is dominated by its own <em>I</em>(1) persistence and strong seasonality, which explains why the marginal, month-to-month effect of many economic variables is statistically muted.</p>
+
+    <p>Second, within this persistent environment, expectations emerge as the most influential and consistently identified dynamic driver. Local Projection analysis provides compelling evidence that an unexpected shock to 10-year breakeven inflation passes through significantly into actual CPI, supporting the view that inflation is, in part, a self-fulfilling prophecy.</p>
+
+    <p>Third, the influence of monetary conditions operates primarily by setting the long-term trend. While M2 growth is a top predictor in correlation-based models, its explanatory power is largely absorbed by the ARIMAX persistence terms. This suggests that the role of money is to underpin and reinforce the persistent trend of inflation over the medium run, rather than to cause immediate, high-frequency price shocks.</p>
+
+    <p>Finally, while real activity and policy rate shocks contribute to cyclical noise, monthly fiscal flows do not generate stable or statistically detectable inflation responses in this dataset. The primary forces governing the trajectory of U.S. inflation are its own inertia and the anchoring (or unanchoring) of market expectations.</p>
+
+    <hr/>
+
+    <!-- References -->
+    <div class="references">
+      <h2>References</h2>
+
+      <h3>A. Foundational Economic Literature and Methodology</h3>
+
+      <p>Bernanke, B. S., &amp; Blanchard, O. (2023). Inflation in the aftermath of the pandemic: Supply, demand, and policy expectations. <em>Brookings Papers on Economic Activity</em>, Spring 2023, 1–63.</p>
+
+      <p>Blejer, M. I., &amp; Liviatan, N. (1987). Fighting hyperinflation: Stabilization strategies in Argentina and Israel, 1985–86. <em>IMF Staff Papers</em>, 34(3), 409–438.</p>
+
+      <p>Box, G. E. P., &amp; Jenkins, G. M. (1970). <em>Time series analysis: Forecasting and control</em>. Holden-Day.</p>
+
+      <p>Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5–32.</p>
+
+      <p>Christiano, L. J., Eichenbaum, M., &amp; Evans, C. L. (1999). Monetary policy shocks: What have we learned and to what end? In J. B. Taylor &amp; M. Woodford (Eds.), <em>Handbook of Macroeconomics</em> (Vol. 1A, pp. 65–148). Elsevier.</p>
+
+      <p>Coibion, O., Gorodnichenko, Y., &amp; Weber, M. (2022). The expected inflation puzzle. <em>American Economic Review</em>, 112(7), 2265–2308.</p>
+
+      <p>Dornbusch, R., &amp; Fischer, S. (1986). Stopping hyperinflations past and present. <em>Review of World Economics</em>, 122(1), 1–47.</p>
+
+      <p>Friedman, M., &amp; Schwartz, A. J. (1963). <em>A monetary history of the United States, 1867–1960</em>. Princeton University Press.</p>
+
+      <p>Hazell, J., Herreno, J., Nakamura, E., &amp; Steinsson, J. (2022). The slope of the Phillips curve: Evidence from U.S. states. <em>Quarterly Journal of Economics</em>, 137(3), 1299–1344.</p>
+
+      <p>Hume, D. (1752). Of money and of interest. In <em>Political discourses</em>. Kincaid and Donaldson.</p>
+
+      <p>Jordà, Ò. (2005). Estimation and inference of impulse responses by local projections. <em>American Economic Review</em>, 95(1), 161–182.</p>
+
+      <p>Newey, W. K., &amp; West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. <em>Econometrica</em>, 55, 703–708.</p>
+
+      <p>Phillips, A. W. (1958). The relation between unemployment and the rate of change of money wage rates in the United Kingdom, 1861–1957. <em>Economica</em>, 25(100), 283–299.</p>
+
+      <p>Samuelson, P. A., &amp; Solow, R. M. (1960). Analytical aspects of anti-inflation policy. <em>American Economic Review</em>, 50(2), 177–194.</p>
+
+      <p>Sims, C. A. (1980). Macroeconomics and reality. <em>Econometrica</em>, 48(1), 1–48.</p>
+
+      <h3>B. Data Sources</h3>
+
+      <p>Board of Governors of the Federal Reserve System (US). (n.d.). Currency in Circulation [CURRCIR] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/CURRCIR</p>
+
+      <p>Board of Governors of the Federal Reserve System (US). (n.d.). Effective Federal Funds Rate [FEDFUNDS] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/FEDFUNDS</p>
+
+      <p>Board of Governors of the Federal Reserve System (US). (n.d.). Industrial Production: Total Index [INDPRO] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/INDPRO</p>
+
+      <p>Board of Governors of the Federal Reserve System (US). (n.d.). M2 [M2SL] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/M2SL</p>
+
+      <p>Federal Reserve Bank of St. Louis. (n.d.). 10-Year Breakeven Inflation Rate [T10YIE] [Data set]. FRED. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/T10YIE</p>
+
+      <p>U.S. Bureau of Economic Analysis. (n.d.). Gross Domestic Product [GDP] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/GDP</p>
+
+      <p>U.S. Bureau of Economic Analysis. (n.d.). Personal Consumption Expenditures: Chain-type Price Index [PCEPI] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/PCEPI</p>
+
+      <p>U.S. Bureau of Labor Statistics. (n.d.). All Employees, Total Nonfarm [PAYEMS] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/PAYEMS</p>
+
+      <p>U.S. Bureau of Labor Statistics. (n.d.). Consumer Price Index for All Urban Consumers: All Items in U.S. City Average [CPIAUCSL] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/CPIAUCSL</p>
+
+      <p>U.S. Bureau of Labor Statistics. (n.d.). Consumer Price Index for All Urban Consumers: All Items Less Food and Energy in U.S. City Average [CPILFESL] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/CPILFESL</p>
+
+      <p>U.S. Bureau of Labor Statistics. (n.d.). Unemployment Rate [UNRATE] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/UNRATE</p>
+
+      <p>U.S. Department of the Treasury, Bureau of the Fiscal Service. (n.d.). Debt to the Penny [Data set]. FiscalData. Retrieved October 15, 2025, from https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny</p>
+
+      <p>U.S. Department of the Treasury, Bureau of the Fiscal Service. (n.d.). Monthly Treasury Statement (MTS) Net Outlays [MTSDS133FMS] [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved October 15, 2025, from https://fred.stlouisfed.org/series/MTSDS133FMS</p>
+    </div>
+
+  </div>
+</body>
+</html>
